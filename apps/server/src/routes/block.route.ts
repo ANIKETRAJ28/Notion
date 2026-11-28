@@ -31,6 +31,7 @@ router.use(authenticationMiddleware);
 router.get('/page/:page_id', blockController.getBlockForPage);
 router.get('/:block_id', blockController.getBlockById);
 router.post('/', blockController.createBlock);
+router.post('/split', blockController.splitBlock);
 router.patch('/:block_id', blockController.updateBlock);
 router.delete('/:block_id', blockController.deleteBlock);
 

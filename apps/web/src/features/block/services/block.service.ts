@@ -5,6 +5,7 @@ import type {
   BlockResponse,
   CreateBlock,
   DeleteBlockResponse,
+  SplitBlock,
   UpdateBlock,
 } from '../types/block.type';
 
@@ -25,6 +26,14 @@ export const blockService = {
 
   async createBlock(data: CreateBlock, accessToken: string) {
     return apiRequest<BlockResponse>('/blocks', {
+      method: 'POST',
+      body: JSON.stringify(data),
+      accessToken,
+    });
+  },
+
+  async splitBlock(data: SplitBlock, accessToken: string) {
+    return apiRequest<BlockResponse>('/blocks/split', {
       method: 'POST',
       body: JSON.stringify(data),
       accessToken,

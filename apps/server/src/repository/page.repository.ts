@@ -85,16 +85,16 @@ export class PageRepository {
   // async getPageAnsistorsForWorkspace(client: PoolClient, workspaceId: string, pageId: string): Promise<IPage[]> {
   //   const query = `
   //     WITH RECCURSIVE page_chain AS (
-  //       SELECT *, ARRAY[id] AS path FROM pages
+  //       SELECT * FROM pages
   //         WHERE id = $1
   //           AND workspace_id = $2
 
-  //         UNION
+  //         UNION ALL
 
   //       SELECT parent.* FROM pages parent
   //       INNER JOIN page_chain child
   //         ON child.parnet_page_id = parent.id
-  //       WHERE NOT parent.id = ANY(child.path)
+  //       WHERE parent.workspace_id = $2
   //     )
 
   //     SELECT * FROM page_chain;

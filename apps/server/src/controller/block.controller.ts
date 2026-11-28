@@ -1,6 +1,6 @@
 import { NextFunction, Request, Response } from 'express';
 
-import { createBlockSchema, IBlock, updateBlockSchema } from '../schema/block.schema.js';
+import { createBlockSchema, IBlock, splitBlockSchema, updateBlockSchema } from '../schema/block.schema.js';
 import { BlockService } from '../service/block.service.js';
 import { AppError } from '../utils/app-error.util.js';
 
@@ -104,6 +104,30 @@ export class BlockController {
       res.status(201).json({
         success: true,
         message: 'Block created successfully',
+        data: { block },
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  splitBlock = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const userId = req.user?.id;
+      if (!userId) {
+        throw new AppError('Authentication required', 401);
+      }
+
+      const parsedData = splitBlockSchema.safeParse(req.body);
+      if (!parsedData.success) {
+        throw new AppError('Invalid split block data', 400);
+      }
+
+      const block = await this.blockService.splitBlock(userId, parsedData.data);
+
+      res.status(201).json({
+        success: true,
+        message: 'Block split successfully',
         data: { block },
       });
     } catch (error) {

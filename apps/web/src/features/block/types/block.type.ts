@@ -23,7 +23,7 @@ export interface Block {
   parent_block_id: string | null;
   type: BlockType;
   content: BlockContent;
-  position: number;
+  position: string;
   created_at: string;
   updated_at: string;
 }
@@ -33,14 +33,23 @@ export interface CreateBlock {
   parent_block_id?: string | null;
   type?: BlockType;
   content?: BlockContent;
-  position?: number;
+}
+
+export interface SplitBlockContent {
+  before_content: BlockContent;
+  after_content: BlockContent;
+  new_block_type?: BlockType;
+}
+
+export interface SplitBlock extends SplitBlockContent {
+  block_id: string;
 }
 
 export interface UpdateBlock {
   parent_block_id?: string | null;
   type?: BlockType;
   content?: BlockContent;
-  position?: number;
+  position?: string;
 }
 
 export interface BlockTree extends Block {

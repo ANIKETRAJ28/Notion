@@ -1,5 +1,7 @@
 import { useParams } from 'react-router';
 
+import { BlockEditor } from '@/features/block/components/BlockEditor';
+
 import { usePage } from '../hooks/use-page';
 
 export function PageDetailPage() {
@@ -27,6 +29,8 @@ export function PageDetailPage() {
       <div className="mb-4 text-4xl">{page.icon || '📄'}</div>
 
       <h1 className="text-3xl font-bold">{page.title}</h1>
+
+      <BlockEditor pageId={page.id} />
     </div>
   );
 }
