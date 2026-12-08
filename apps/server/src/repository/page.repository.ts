@@ -1,6 +1,6 @@
-import { PoolClient } from 'pg';
+import type { PoolClient } from 'pg';
 
-import { ICreatePage, IPage, IUpdatePage } from '../schema/page.schema.js';
+import type { ICreatePage, IPage, IUpdatePage } from '../schema/page.schema.js';
 
 export class PageRepository {
   async createPage(client: PoolClient, data: ICreatePage): Promise<IPage> {
@@ -14,7 +14,7 @@ export class PageRepository {
         cover_url
       )
       VALUES ($1, $2, $3, $4, $5, $6)
-      RETURNING *
+      RETURNING *;
     `;
 
     const values = [
@@ -28,6 +28,7 @@ export class PageRepository {
 
     const result = await client.query(query, values);
     const page: IPage = result.rows[0];
+
     return page;
   }
 
@@ -35,11 +36,12 @@ export class PageRepository {
     const query = `
       SELECT *
       FROM pages
-        WHERE id = $1;
+      WHERE id = $1;
     `;
-    const values = [pageId];
-    const result = await client.query(query, values);
+
+    const result = await client.query(query, [pageId]);
     const page: IPage | null = result.rows[0] ?? null;
+
     return page;
   }
 
@@ -47,12 +49,13 @@ export class PageRepository {
     const query = `
       SELECT *
       FROM pages
-        WHERE workspace_id = $1
+      WHERE workspace_id = $1
       ORDER BY created_at ASC;
     `;
-    const values = [workspaceId];
-    const result = await client.query(query, values);
+
+    const result = await client.query(query, [workspaceId]);
     const pages: IPage[] = result.rows;
+
     return pages;
   }
 
@@ -61,50 +64,20 @@ export class PageRepository {
     workspaceId: string,
     parentPageId: string | null,
   ): Promise<IPage[]> {
-    let query = `
+    const query = `
       SELECT *
       FROM pages
-        WHERE workspace_id = $1
+      WHERE workspace_id = $1
+        AND parent_page_id IS NOT DISTINCT FROM $2
+      ORDER BY created_at ASC;
     `;
-    if (!parentPageId) {
-      query += ' AND parent_page_id IS null';
-    } else {
-      query += ' AND parent_page_id = $2';
-    }
-    query += ' ORDER BY created_at ASC;';
 
-    const values = [workspaceId];
-    if (parentPageId) {
-      values.push(parentPageId);
-    }
-    const result = await client.query(query, values);
+    const result = await client.query(query, [workspaceId, parentPageId]);
+
     const pages: IPage[] = result.rows;
+
     return pages;
   }
-
-  // async getPageAnsistorsForWorkspace(client: PoolClient, workspaceId: string, pageId: string): Promise<IPage[]> {
-  //   const query = `
-  //     WITH RECCURSIVE page_chain AS (
-  //       SELECT * FROM pages
-  //         WHERE id = $1
-  //           AND workspace_id = $2
-
-  //         UNION ALL
-
-  //       SELECT parent.* FROM pages parent
-  //       INNER JOIN page_chain child
-  //         ON child.parnet_page_id = parent.id
-  //       WHERE parent.workspace_id = $2
-  //     )
-
-  //     SELECT * FROM page_chain;
-  //   `;
-
-  //   const values = [pageId, workspaceId];
-  //   const result = await client.query(query, values);
-  //   const pages: IPage[] = result.rows;
-  //   return pages;
-  // }
 
   async updatePage(client: PoolClient, pageId: string, data: IUpdatePage): Promise<IPage | null> {
     const updates: string[] = [];
@@ -140,21 +113,24 @@ export class PageRepository {
     const query = `
       UPDATE pages
       SET ${updates.join(', ')}
-        WHERE id = $${values.length}
+      WHERE id = $${values.length}
       RETURNING *;
     `;
+
     const result = await client.query(query, values);
     const page: IPage | null = result.rows[0] ?? null;
+
     return page;
   }
 
   async deletePage(client: PoolClient, pageId: string): Promise<boolean> {
     const query = `
       DELETE FROM pages
-        WHERE id = $1;
+      WHERE id = $1;
     `;
-    const values = [pageId];
-    const result = await client.query(query, values);
+
+    const result = await client.query(query, [pageId]);
+
     return result.rowCount === 1;
   }
 
@@ -166,8 +142,53 @@ export class PageRepository {
         WHERE parent_page_id = $1
       ) AS has_children;
     `;
-    const values = [pageId];
-    const result = await client.query(query, values);
+
+    const result = await client.query(query, [pageId]);
+
     return result.rows[0].has_children;
+  }
+
+  // Retrieves the current persisted document version.
+  async getDocumentVersion(client: PoolClient, pageId: string): Promise<string | null> {
+    const query = `
+      SELECT document_version
+      FROM pages
+      WHERE id = $1;
+    `;
+
+    const result = await client.query(query, [pageId]);
+
+    return result.rows[0]?.document_version ?? null;
+  }
+
+  // Acquires an exclusive row lock until the transaction ends.
+  // Must be called inside a database transaction.
+  async lockPageDocument(client: PoolClient, pageId: string): Promise<string | null> {
+    const query = `
+      SELECT document_version
+      FROM pages
+      WHERE id = $1
+      FOR UPDATE;
+    `;
+
+    const result = await client.query(query, [pageId]);
+
+    return result.rows[0]?.document_version ?? null;
+  }
+
+  // Increments the version after successful document changes.
+  async incrementDocumentVersion(client: PoolClient, pageId: string): Promise<string | null> {
+    const query = `
+      UPDATE pages
+      SET
+        document_version = document_version + 1,
+        updated_at = NOW()
+      WHERE id = $1
+      RETURNING document_version;
+    `;
+
+    const result = await client.query(query, [pageId]);
+
+    return result.rows[0]?.document_version ?? null;
   }
 }

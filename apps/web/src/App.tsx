@@ -4,7 +4,7 @@ import { RouterProvider } from 'react-router';
 
 import { QueryProvider } from './app/providers/QueryProvider';
 import { router } from './app/router';
-import { AuthInitializer } from './features/auth/components/AuthInitializer';
+import { AuthInitializer } from './components/auth/AuthInitializer';
 
 function App() {
   return (

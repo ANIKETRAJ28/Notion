@@ -1,13 +1,13 @@
 import { createBrowserRouter } from 'react-router';
 
 import { GuestRoute } from '@/components/shared/GuestRoute';
-import { AppLayout } from '@/components/shared/Layout';
 import { NotFoundPage } from '@/components/shared/NotFoundPage';
 import { ProtectedRoute } from '@/components/shared/ProtectedRoute';
-import { LoginPage } from '@/features/auth/pages/Login';
-import { RegisterPage } from '@/features/auth/pages/Register';
-import { PageDetailPage } from '@/features/pages/pages/PageDetail';
-import { WorkspacePage } from '@/features/workspaces/pages/Workspace';
+import { AppLayout } from '@/layout/ProtectedLayout';
+import { LoginPage } from '@/pages/auth/Login';
+import { RegisterPage } from '@/pages/auth/Register';
+import { PageDetailPage } from '@/pages/page/PageDetail';
+import { WorkspacePage } from '@/pages/workspace/Workspace';
 
 export const router = createBrowserRouter([
   {
@@ -29,8 +29,14 @@ export const router = createBrowserRouter([
       {
         element: <AppLayout />,
         children: [
-          { path: '/', element: <WorkspacePage /> },
-          { path: '/pages/:pageId', element: <PageDetailPage /> },
+          {
+            path: '/',
+            element: <WorkspacePage />,
+          },
+          {
+            path: '/pages/:pageId',
+            element: <PageDetailPage />,
+          },
         ],
       },
     ],

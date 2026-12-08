@@ -1,0 +1,574 @@
+/* =========================
+   Editor
+   ========================= */
+
+.editor-v2 .tiptap {
+  min-height: 500px;
+  outline: none;
+  overflow-wrap: anywhere;
+}
+
+/* =========================
+   Block structure
+   ========================= */
+
+.editor-v2 [data-type='blockContainer'] {
+  padding: 4px 0;
+}
+
+.editor-v2 [data-type='blockContainer'] > [data-type='blockGroup'] {
+  padding-left: 24px;
+}
+
+/* =========================
+   Headings
+   ========================= */
+
+.editor-v2 h1 {
+  font-size: 30px;
+  line-height: 36px;
+  font-weight: 700;
+}
+
+.editor-v2 h2 {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 600;
+}
+
+.editor-v2 h3 {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+}
+
+.editor-v2 h4 {
+  font-size: 18px;
+  line-height: 28px;
+  font-weight: 600;
+}
+
+/* =========================
+   Bullet and numbered lists
+   ========================= */
+
+.editor-v2 [data-type='bulletListItem'],
+.editor-v2 [data-type='numberedListItem'] {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* List markers */
+
+.editor-v2 [data-bullet-marker],
+.editor-v2 [data-numbered-marker] {
+  min-width: 20px;
+  flex-shrink: 0;
+  text-align: center;
+  user-select: none;
+}
+
+/* Editable list content */
+
+.editor-v2 [data-bullet-content],
+.editor-v2 [data-numbered-content] {
+  flex: 1;
+  min-width: 0;
+}
+
+/* =========================
+   Numbered list counters
+   ========================= */
+
+/* Independent counter for every group. */
+
+.editor-v2 [data-type='blockGroup'] {
+  counter-reset: numbered-item 0;
+}
+
+/* Increment for numbered containers. */
+
+.editor-v2 [data-type='blockGroup'] > [data-type='blockContainer']:has(> [data-type='numberedListItem']) {
+  counter-increment: numbered-item;
+}
+
+/* Reset when a non-numbered container appears. */
+
+.editor-v2 [data-type='blockGroup'] > [data-type='blockContainer']:not(:has(> [data-type='numberedListItem'])) {
+  counter-set: numbered-item 0;
+}
+
+/* Display the number. */
+
+.editor-v2 [data-numbered-marker]::before {
+  content: counter(numbered-item) '.';
+}
+
+/* =========================
+   Todo list items
+   ========================= */
+
+.editor-v2 [data-type='todoListItem'] {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+/* Checkbox wrapper */
+
+.editor-v2 [data-todo-marker] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 20px;
+  min-height: 28px;
+
+  flex-shrink: 0;
+  user-select: none;
+}
+
+/* Checkbox */
+
+.editor-v2 [data-todo-marker] input {
+  width: 16px;
+  height: 16px;
+
+  margin: 0;
+
+  cursor: pointer;
+  accent-color: #2383e2;
+}
+
+/* Editable content */
+
+.editor-v2 [data-todo-content] {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Completed task */
+
+.editor-v2 [data-type='todoListItem'][data-checked='true'] > [data-todo-content] {
+  text-decoration: line-through;
+  opacity: 0.55;
+}
+
+/* =========================
+   Quote blocks
+   ========================= */
+
+.editor-v2 [data-type='quote'] {
+  border-left: 3px solid currentColor;
+
+  padding-left: 14px;
+
+  margin: 0;
+
+  min-width: 0;
+}
+
+/* =========================
+   Code block wrapper
+   ========================= */
+
+.editor-v2 .code-block-view {
+  position: relative;
+
+  border-radius: 6px;
+
+  background-color: var(--muted, #f4f4f5);
+  color: var(--foreground, #18181b);
+
+  min-width: 0;
+}
+
+/* Code block toolbar */
+
+.editor-v2 .code-block-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 8px 12px 0;
+
+  user-select: none;
+}
+
+/* Code content */
+
+.editor-v2 .code-block-view pre {
+  margin: 0;
+  padding: 12px 16px 16px;
+
+  background: transparent;
+
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+
+  font-size: 14px;
+  line-height: 1.6;
+
+  white-space: pre;
+  overflow-x: auto;
+  overflow-wrap: normal;
+
+  tab-size: 2;
+}
+
+.editor-v2 .code-block-view pre code {
+  font-family: inherit;
+  font-size: inherit;
+
+  background: transparent;
+  padding: 0;
+
+  white-space: inherit;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+/* Preserve newlines after code-to-paragraph conversion */
+
+.editor-v2 [data-type='blockContainer'] > p {
+  white-space: pre-wrap;
+}
+
+/* =========================
+   Divider blocks
+   ========================= */
+
+.editor-v2 [data-type='divider'] {
+  display: block;
+
+  width: 100%;
+  height: 1px;
+
+  margin: 12px 0;
+
+  border: none;
+
+  background-color: var(--border, #d4d4d8);
+
+  cursor: pointer;
+}
+
+/* Selected divider */
+
+.editor-v2 [data-type='divider'].ProseMirror-selectednode {
+  outline: 2px solid #2383e2;
+  outline-offset: 4px;
+}
+
+/* =========================
+   Callout blocks
+   ========================= */
+
+.editor-v2 .callout-block-view {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+
+  padding: 14px 16px;
+
+  border-radius: 6px;
+
+  background-color: var(--muted, #f4f4f5);
+  color: var(--foreground, #18181b);
+
+  min-width: 0;
+}
+
+.editor-v2 .callout-icon-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex-shrink: 0;
+
+  user-select: none;
+}
+
+.editor-v2 .callout-icon-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 28px;
+  height: 28px;
+
+  border: none;
+  border-radius: 4px;
+
+  background: transparent;
+
+  font-size: 20px;
+  line-height: 1;
+
+  cursor: pointer;
+}
+
+.editor-v2 .callout-icon-button:hover {
+  background-color: var(--accent, #e4e4e7);
+}
+
+.editor-v2 .callout-content {
+  flex: 1;
+  min-width: 0;
+
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* =========================
+   Image blocks
+   ========================= */
+
+.editor-v2 .image-block-view {
+  position: relative;
+  min-width: 0;
+  border-radius: 6px;
+}
+
+.editor-v2 .image-block-selected {
+  outline: 2px solid #2383e2;
+  outline-offset: 4px;
+}
+
+/* Empty image block */
+
+.editor-v2 .image-block-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  min-height: 160px;
+  padding: 24px;
+
+  border-radius: 6px;
+  background-color: var(--muted, #f4f4f5);
+}
+
+.editor-v2 .image-block-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  width: 100%;
+  max-width: 420px;
+}
+
+/* Image preview */
+
+.editor-v2 .image-block-preview {
+  position: relative;
+}
+
+.editor-v2 .image-block-image {
+  display: block;
+
+  max-width: 100%;
+  height: auto;
+
+  margin: 0 auto;
+  border-radius: 4px;
+}
+
+/* Image controls */
+
+.editor-v2 .image-block-toolbar {
+  display: flex;
+  justify-content: flex-end;
+
+  padding: 4px 0;
+}
+
+/* Caption */
+
+.editor-v2 .image-block-caption {
+  display: block;
+
+  width: 100%;
+  margin-top: 8px;
+  padding: 4px 8px;
+
+  border: none;
+  outline: none;
+
+  background: transparent;
+  color: var(--muted-foreground, #71717a);
+
+  font-size: 13px;
+  text-align: center;
+}
+
+.editor-v2 .image-block-caption:focus {
+  background-color: var(--muted, #f4f4f5);
+  border-radius: 4px;
+}
+
+/* =========================
+   Slash command popup
+   ========================= */
+
+.tippy-box[data-theme~='slash-command'] {
+  background: transparent;
+  color: inherit;
+}
+
+.tippy-box[data-theme~='slash-command'] > .tippy-content {
+  padding: 0;
+}
+
+.slash-command-menu {
+  width: 320px;
+  max-width: calc(100vw - 32px);
+  max-height: 320px;
+
+  overflow-y: auto;
+
+  padding: 6px;
+
+  border: 1px solid var(--border, #e4e4e7);
+  border-radius: 8px;
+
+  background-color: var(--popover, #ffffff);
+  color: var(--popover-foreground, #18181b);
+
+  box-shadow: 0 8px 24px rgb(0 0 0 / 12%);
+}
+
+.slash-command-heading {
+  padding: 6px 8px;
+
+  color: var(--muted-foreground, #71717a);
+
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.slash-command-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  width: 100%;
+  padding: 8px;
+
+  border: none;
+  border-radius: 5px;
+
+  background: transparent;
+  color: inherit;
+
+  text-align: left;
+  cursor: pointer;
+}
+
+.slash-command-item.is-selected {
+  background-color: var(--accent, #f4f4f5);
+}
+
+.slash-command-menu {
+  overscroll-behavior: contain;
+  scroll-padding: 6px;
+}
+
+.slash-command-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 38px;
+  height: 38px;
+
+  flex-shrink: 0;
+
+  border: 1px solid var(--border, #e4e4e7);
+  border-radius: 6px;
+}
+
+.slash-command-details {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  min-width: 0;
+}
+
+.slash-command-title {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.slash-command-description {
+  color: var(--muted-foreground, #71717a);
+
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.slash-command-empty {
+  padding: 12px;
+
+  color: var(--muted-foreground, #71717a);
+
+  font-size: 13px;
+}
+
+/* =========================
+   Floating block controls
+   ========================= */
+
+.tippy-box[data-theme~='block-controls'] {
+  background: transparent;
+  color: inherit;
+}
+
+.tippy-box[data-theme~='block-controls'] > .tippy-content {
+  padding: 0;
+}
+
+.block-controls {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+
+  height: 28px;
+
+  user-select: none;
+}
+
+.block-control-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 24px;
+  height: 28px;
+
+  padding: 0;
+
+  border: none;
+  border-radius: 4px;
+
+  background: transparent;
+  color: var(--muted-foreground, #71717a);
+
+  cursor: pointer;
+}
+
+.block-control-button:hover {
+  background-color: var(--accent, #f4f4f5);
+  color: var(--foreground, #18181b);
+}
+
+.block-drag-handle {
+  cursor: grab;
+}
+
+.block-drag-handle:active {
+  cursor: grabbing;
+}

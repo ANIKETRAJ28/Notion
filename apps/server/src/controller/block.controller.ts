@@ -1,74 +1,82 @@
-import { NextFunction, Request, Response } from 'express';
+import type { NextFunction, Request, Response } from 'express';
+import { z } from 'zod';
 
-import { createBlockSchema, IBlock, splitBlockSchema, updateBlockSchema } from '../schema/block.schema.js';
+import { createBlockSchema, splitBlockSchema, syncBlocksSchema, updateBlockSchema } from '../schema/block.schema.js';
 import { BlockService } from '../service/block.service.js';
 import { AppError } from '../utils/app-error.util.js';
+import { getAuthenticatedUserId } from '../utils/validate-request.util.js';
+
+const uuidSchema = z.uuid();
 
 export class BlockController {
   constructor(private readonly blockService: BlockService) {}
 
+  private getValidatedId(value: unknown, name: string): string {
+    const validation = uuidSchema.safeParse(value);
+
+    if (!validation.success) {
+      throw new AppError(`Invalid ${name}`, 400);
+    }
+
+    return validation.data.toLowerCase();
+  }
+
   getBlockForPage = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const userId = req.user?.id;
-      const pageId = req.params.page_id;
+      const userId = getAuthenticatedUserId(req);
+      const pageId = this.getValidatedId(req.params.page_id, 'page ID');
 
-      if (!userId) {
-        throw new AppError('Authentication required', 401);
-      }
+      const document = await this.blockService.getPageDocument(userId, pageId);
 
-      if (!pageId) {
-        res.status(400).json({
-          success: false,
-          message: 'Page Id is required',
-        });
-        return;
-      }
-
-      if (typeof pageId !== 'string') {
-        res.status(400).json({
-          success: false,
-          message: 'Invalid Page Id',
-        });
-        return;
-      }
-
-      const blocks: IBlock[] = await this.blockService.getBlocksForPage(userId, pageId);
-      res.status(201).json({
+      res.status(200).json({
         success: true,
-        message: 'Blocks fetched successfully',
-        data: { blocks },
+        message: 'Document fetched successfully',
+        data: document,
       });
     } catch (error) {
       next(error);
     }
   };
 
-  getBlockById = async (req: Request, res: Response, next: NextFunction) => {
+  // Synchronizes the complete incoming editor snapshot.
+  syncBlocks = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const userId = req.user?.id;
-      const blockId = req.params.block_id;
+      const userId = getAuthenticatedUserId(req);
 
-      if (!userId) {
-        throw new AppError('Authentication required', 401);
-      }
+      const pageId = this.getValidatedId(req.params.page_id, 'page ID');
 
-      if (!blockId) {
+      const validation = syncBlocksSchema.safeParse(req.body);
+
+      if (!validation.success) {
         res.status(400).json({
           success: false,
-          message: 'Page Id is required',
+          message: 'Invalid document synchronization data',
+          errors: validation.error.issues,
         });
+
         return;
       }
 
-      if (typeof blockId !== 'string') {
-        res.status(400).json({
-          success: false,
-          message: 'Invalid Block Id',
-        });
-        return;
-      }
+      const document = await this.blockService.syncBlocks(userId, pageId, validation.data);
 
-      const block: IBlock = await this.blockService.getBlockById(userId, blockId);
+      res.status(200).json({
+        success: true,
+        message: 'Document synchronized successfully',
+        data: document,
+      });
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  // Legacy individual block retrieval.
+  getBlockById = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const userId = getAuthenticatedUserId(req);
+
+      const blockId = this.getValidatedId(req.params.block_id, 'block ID');
+
+      const block = await this.blockService.getBlockById(userId, blockId);
 
       res.status(200).json({
         success: true,
@@ -80,13 +88,10 @@ export class BlockController {
     }
   };
 
-  createBlock = async (req: Request, res: Response, next: NextFunction) => {
+  // Legacy individual block creation.
+  createBlock = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const userId = req.user?.id;
-
-      if (!userId) {
-        throw new AppError('Authentication required', 401);
-      }
+      const userId = getAuthenticatedUserId(req);
 
       const validation = createBlockSchema.safeParse(req.body);
 
@@ -96,6 +101,7 @@ export class BlockController {
           message: 'Invalid block creation data',
           errors: validation.error.issues,
         });
+
         return;
       }
 
@@ -111,19 +117,24 @@ export class BlockController {
     }
   };
 
-  splitBlock = async (req: Request, res: Response, next: NextFunction) => {
+  // Legacy block splitting.
+  splitBlock = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const userId = req.user?.id;
-      if (!userId) {
-        throw new AppError('Authentication required', 401);
+      const userId = getAuthenticatedUserId(req);
+
+      const validation = splitBlockSchema.safeParse(req.body);
+
+      if (!validation.success) {
+        res.status(400).json({
+          success: false,
+          message: 'Invalid split block data',
+          errors: validation.error.issues,
+        });
+
+        return;
       }
 
-      const parsedData = splitBlockSchema.safeParse(req.body);
-      if (!parsedData.success) {
-        throw new AppError('Invalid split block data', 400);
-      }
-
-      const block = await this.blockService.splitBlock(userId, parsedData.data);
+      const block = await this.blockService.splitBlock(userId, validation.data);
 
       res.status(201).json({
         success: true,
@@ -135,19 +146,22 @@ export class BlockController {
     }
   };
 
-  updateBlock = async (req: Request, res: Response, next: NextFunction) => {
+  // Legacy individual block update.
+  updateBlock = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const userId = req.user!.id;
-      const blockId = req.params.block_id as string;
+      const userId = getAuthenticatedUserId(req);
+
+      const blockId = this.getValidatedId(req.params.block_id, 'block ID');
 
       const validation = updateBlockSchema.safeParse(req.body);
 
       if (!validation.success) {
         res.status(400).json({
           success: false,
-          message: 'Invalid block updation data',
+          message: 'Invalid block update data',
           errors: validation.error.issues,
         });
+
         return;
       }
 
@@ -163,30 +177,12 @@ export class BlockController {
     }
   };
 
-  deleteBlock = async (req: Request, res: Response, next: NextFunction) => {
+  // Legacy individual block deletion.
+  deleteBlock = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const userId = req.user?.id;
-      const blockId = req.params.block_id;
+      const userId = getAuthenticatedUserId(req);
 
-      if (!userId) {
-        throw new AppError('Authentication required', 401);
-      }
-
-      if (!blockId) {
-        res.status(400).json({
-          success: false,
-          message: 'Page Id is required',
-        });
-        return;
-      }
-
-      if (typeof blockId !== 'string') {
-        res.status(400).json({
-          success: false,
-          message: 'Invalid Block Id',
-        });
-        return;
-      }
+      const blockId = this.getValidatedId(req.params.block_id, 'block ID');
 
       await this.blockService.deleteBlock(userId, blockId);
 

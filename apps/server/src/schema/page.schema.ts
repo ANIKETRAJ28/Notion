@@ -27,6 +27,7 @@ export interface IPage {
   icon: string | null;
   cover_url: string | null;
   is_archived: boolean;
+  document_version: string;
   created_at: Date;
   updated_at: Date;
 }

@@ -28,7 +28,11 @@ const blockController = new BlockController(blockService);
 
 router.use(authenticationMiddleware);
 
+// Editor V2 document endpoints.
 router.get('/page/:page_id', blockController.getBlockForPage);
+router.put('/page/:page_id/sync', blockController.syncBlocks);
+
+// Legacy Editor V1 endpoints.
 router.get('/:block_id', blockController.getBlockById);
 router.post('/', blockController.createBlock);
 router.post('/split', blockController.splitBlock);

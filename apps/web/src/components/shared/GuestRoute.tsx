@@ -1,6 +1,6 @@
 import { Navigate, Outlet } from 'react-router';
 
-import { useAuthStore } from '@/features/auth/stores/auth.store';
+import { useAuthStore } from '@/store/auth/auth.store';
 
 import { PageLoading } from '../Loading';
 
